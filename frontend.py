@@ -52,6 +52,11 @@ if st.button("Predict Premium Category"):
                     "Predicted Insurance Premium Category: "
                     f"**{prediction['predicted_category']}**"
                 )
+                if "confidence" in prediction:
+                    st.write("🔍 Confidence:", prediction["confidence"])
+                if "class_probabilities" in prediction:
+                    st.write("📊 Class Probabilities:")
+                    st.json(prediction["class_probabilities"])
 
     except requests.exceptions.ConnectionError:
         st.error("❌ Could not connect to the FastAPI server. Make sure it's running.")

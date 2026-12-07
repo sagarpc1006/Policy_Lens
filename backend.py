@@ -1,9 +1,12 @@
 import pickle
 from pathlib import Path
 from fastapi import FastAPI
-from pydantic import BaseModel, Field, computed_field
+from pydantic import BaseModel, Field, field_validator, computed_field
 from typing import Annotated, Literal
 import pandas as pd
+
+# Model Version 
+Model_version='1.0.0'
 
 MODEL_PATH = Path(__file__).with_name("model.pkl")
 
@@ -43,6 +46,13 @@ class UserInput(BaseModel):
        'business_owner', 'unemployed', 'private_job'],
        Field(..., description='Occupation of the patient')]
 
+    # Field validator on city to make first letter capital 
+    @field_validator('city')
+    @classmethod
+    def normalize_city(cls, v: str) -> str:
+        v=v.strip().title()
+        return v
+    
     # BMI computed field
     @computed_field
     @property
@@ -126,6 +136,19 @@ def model_predict(data: UserInput) -> PredictionResponse:
         )
     )
 
+# For Human 
+@app.get('/')
+def home():
+    return {'message':'Insurance Premium Prediction API'}
+
+# For machine readable
+@app.get('/health')
+def health_check():
+    return {
+        'status':'OK',
+        'version':Model_version,
+        'model_loaded':model is not None
+    }
 
 
         
