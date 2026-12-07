@@ -36,7 +36,7 @@ st.markdown(
         --green: #245c4e;
         --lime: #d7ed75;
         --coral: #c85e47;
-        --action: #d7ed75;
+        --action: #285D4F;
     }
     .stApp {
         color: var(--ink);
@@ -65,8 +65,8 @@ st.markdown(
     .section-label { color: var(--green); font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: .35rem; }
     .section-title { color: var(--ink); font-family: 'DM Serif Display', Georgia, serif; font-size: 1.6rem; line-height: 1.15; margin: 0; }
     .section-copy { color: var(--muted); font-size: .82rem; margin: .4rem 0 1.2rem; }
-    [data-testid="stFormSubmitButton"] > button { border-radius: 5px; border: 0; min-height: 3rem; background-color: var(--action); color: var(--ink); font-size: .95rem; font-weight: 700; }
-    [data-testid="stFormSubmitButton"] > button:hover { background-color: #c3dc58; color: var(--ink); border: 0; }
+    [data-testid="stFormSubmitButton"] > button { border-radius: 5px; border: 0; min-height: 3rem; background-color: var(--action); color: #FFFFFF; font-size: .95rem; font-weight: 700; }
+    [data-testid="stFormSubmitButton"] > button:hover { background-color: #1F493E; color: #FFFFFF; border: 0; }
     [data-testid="stFormSubmitButton"] > button:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
     .result-kicker { color: var(--green); font-size: .69rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
     .result-category { color: var(--ink); font-family: 'DM Serif Display', Georgia, serif; font-size: 2.6rem; line-height: 1.05; margin: .35rem 0 .7rem; }
