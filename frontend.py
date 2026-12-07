@@ -1,3 +1,4 @@
+import html
 import os
 import streamlit as st
 import requests
@@ -25,63 +26,299 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap');
 
     :root {
-        --ink: #1d302d;
-        --muted: #64736e;
-        --paper: #f3f6f1;
+        --ink: #141f1c;
+        --muted: #465450;
+        --paper: #f4f3ee;
         --surface: #ffffff;
-        --line: #dce5dc;
-        --green: #245c4e;
-        --lime: #d7ed75;
-        --coral: #c85e47;
-        --action: #285D4F;
+        --surface-alt: #f9f8f4;
+        --line: #cfd5d1;
+        --border-dark: #182824;
+        --accent: #0f5c4d;
+        --accent-hover: #0a4237;
+        --high: #b91c1c;
+        --medium: #b45309;
+        --low: #15803d;
     }
     .stApp {
         color: var(--ink);
-        background:
-            radial-gradient(ellipse at 86% 4%, rgba(215, 237, 117, .22), transparent 28rem),
-            linear-gradient(180deg, #f8faf6 0%, var(--paper) 62%, #eef3ed 100%);
-        font-family: 'DM Sans', 'Avenir Next', sans-serif;
+        background: var(--paper);
+        font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
     [data-testid="stHeader"] { background: transparent; }
-    .block-container { max-width: 1240px; padding-top: 1.2rem; padding-bottom: 3rem; }
-    h1, h2, h3 { color: var(--ink); }
-    h1 { font-family: 'DM Serif Display', Georgia, serif; font-size: 3rem; line-height: 1.05; font-weight: 400; }
-    h2, h3 { font-family: 'DM Sans', 'Avenir Next', sans-serif; }
-    p, label, .stCaption { color: var(--muted); }
-    .masthead { display: flex; align-items: center; gap: .75rem; padding: .2rem 0 1.2rem; border-bottom: 1px solid var(--line); }
-    .brand-mark { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 7px; background: var(--green); color: white; font-family: 'DM Serif Display', Georgia, serif; font-size: 1.35rem; }
+    .block-container { max-width: 1180px; padding-top: 1.4rem; padding-bottom: 3rem; }
+    h1, h2, h3, h4 { color: var(--ink); }
+    h1 {
+        font-family: 'Newsreader', Georgia, serif;
+        font-size: 2.85rem;
+        line-height: 1.06;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+    }
+    h2, h3, h4 { font-family: 'DM Sans', sans-serif; font-weight: 600; }
+    p, .stCaption { color: var(--muted); }
+    label, [data-testid="stWidgetLabel"] p {
+        color: var(--ink) !important;
+        font-weight: 600 !important;
+        font-size: .84rem !important;
+    }
+    [data-testid="stForm"] [data-testid="stNumberInputContainer"],
+    [data-testid="stForm"] [data-testid="stTextInput"] [data-baseweb="input"],
+    [data-testid="stForm"] [data-testid="stSelectbox"] [data-baseweb="select"] > div {
+        background-color: #ffffff !important;
+        color: var(--ink) !important;
+        border: 1.5px solid #3d4f49 !important;
+        border-radius: 4px !important;
+        box-shadow: none !important;
+    }
+    [data-testid="stForm"] [data-testid="stNumberInput"] [data-baseweb="input"],
+    [data-testid="stForm"] [data-baseweb="base-input"],
+    [data-testid="stForm"] [data-baseweb="input"] input,
+    [data-testid="stForm"] [data-baseweb="select"] > div > div {
+        background-color: transparent !important;
+        color: var(--ink) !important;
+        border: 0 !important;
+        box-shadow: none !important;
+    }
+    [data-testid="stForm"] [data-baseweb="select"] span,
+    [data-testid="stForm"] [data-testid="stRadio"] label p {
+        color: var(--ink) !important;
+    }
+    [data-testid="InputInstructions"] {
+        display: none !important;
+    }
+    [data-testid="stForm"] [data-testid="stNumberInputContainer"]:focus-within,
+    [data-testid="stForm"] [data-testid="stTextInput"] [data-baseweb="input"]:focus-within,
+    [data-testid="stForm"] [data-testid="stSelectbox"] [data-baseweb="select"] > div:focus-within {
+        border-color: var(--accent) !important;
+        box-shadow: 0 0 0 2px rgba(15, 92, 77, .18) !important;
+    }
+    .masthead {
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+        padding: 0 0 1rem;
+        border-bottom: 1.5px solid var(--border-dark);
+    }
+    .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 2.1rem;
+        height: 2.1rem;
+        border-radius: 4px;
+        background: var(--border-dark);
+        color: #ffffff;
+        font-family: 'Newsreader', Georgia, serif;
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
     .brand-name { color: var(--ink); font-size: .95rem; font-weight: 700; line-height: 1.1; }
-    .brand-kicker { color: var(--muted); font-size: .64rem; letter-spacing: .12em; }
-    .masthead-note { margin-left: auto; color: var(--muted); font-size: .72rem; letter-spacing: .08em; }
-    .hero { display: flex; align-items: end; justify-content: space-between; gap: 2rem; padding: 2.6rem 0 1.8rem; }
-    .eyebrow { color: var(--green); font-size: .7rem; font-weight: 700; letter-spacing: .16em; margin: 0 0 .65rem; }
-    .hero h1 { margin: 0; }
-    .hero h1 span { color: var(--green); }
-    .hero-copy { max-width: 40rem; margin: .8rem 0 0; font-size: .96rem; line-height: 1.6; }
-    [data-testid="stVerticalBlockBorderWrapper"] { border-color: var(--line); background: rgba(255,255,255,.88); border-radius: 8px; }
-    .section-label { color: var(--green); font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: .35rem; }
-    .section-title { color: var(--ink); font-family: 'DM Serif Display', Georgia, serif; font-size: 1.6rem; line-height: 1.15; margin: 0; }
-    .section-copy { color: var(--muted); font-size: .82rem; margin: .4rem 0 1.2rem; }
-    [data-testid="stFormSubmitButton"] > button { border-radius: 5px; border: 0; min-height: 3rem; background-color: var(--action); color: #FFFFFF; font-size: .95rem; font-weight: 700; }
-    [data-testid="stFormSubmitButton"] > button:hover { background-color: #1F493E; color: #FFFFFF; border: 0; }
-    [data-testid="stFormSubmitButton"] > button:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
-    .result-kicker { color: var(--green); font-size: .69rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-    .result-category { color: var(--ink); font-family: 'DM Serif Display', Georgia, serif; font-size: 2.6rem; line-height: 1.05; margin: .35rem 0 .7rem; }
-    .result-confidence { display: inline-block; padding: .3rem .6rem; border-radius: 4px; background: #edf4d0; color: #35592f; font-size: .78rem; font-weight: 700; }
-    .empty-result { min-height: 18rem; display: flex; flex-direction: column; justify-content: center; padding: 1.5rem; border: 1px dashed #c9d6ca; border-radius: 8px; background: rgba(255,255,255,.42); }
-    .empty-index { color: var(--coral); font-size: .72rem; font-weight: 700; letter-spacing: .14em; }
-    .empty-title { color: var(--ink); font-family: 'DM Serif Display', Georgia, serif; font-size: 1.7rem; margin: .55rem 0; }
-    .empty-copy { max-width: 21rem; color: var(--muted); font-size: .84rem; line-height: 1.55; }
-    .fineprint { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1rem; color: var(--muted); font-size: .72rem; line-height: 1.6; }
+    .brand-kicker {
+        color: var(--muted);
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: .66rem;
+        letter-spacing: .1em;
+    }
+    .masthead-note {
+        margin-left: auto;
+        color: var(--muted);
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: .72rem;
+        letter-spacing: .06em;
+    }
+    .hero { padding: 1.8rem 0 1.5rem; }
+    .eyebrow {
+        color: var(--accent);
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: .72rem;
+        font-weight: 600;
+        letter-spacing: .12em;
+        margin: 0 0 .5rem;
+    }
+    .hero h1 { margin: 0; color: var(--ink); }
+    .hero h1 span { color: var(--accent); }
+    .hero-copy {
+        max-width: 40rem;
+        margin: .75rem 0 0;
+        color: var(--muted);
+        font-size: .95rem;
+        line-height: 1.55;
+    }
+    .st-key-member_card,
+    .st-key-result_card,
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        border: 1.5px solid var(--border-dark) !important;
+        background: var(--surface) !important;
+        border-radius: 6px !important;
+        box-shadow: none !important;
+    }
+    [data-testid="stForm"] {
+        border: 0 !important;
+        padding: 0 !important;
+    }
+    .section-label {
+        color: var(--muted);
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: .72rem;
+        font-weight: 600;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        margin-bottom: .25rem;
+    }
+    .section-title {
+        color: var(--ink);
+        font-family: 'Newsreader', Georgia, serif;
+        font-size: 1.55rem;
+        font-weight: 600;
+        line-height: 1.15;
+        margin: 0;
+    }
+    .section-copy {
+        color: var(--muted);
+        font-size: .84rem;
+        margin: .35rem 0 1.1rem;
+        padding-bottom: .85rem;
+        border-bottom: 1px solid var(--line);
+    }
+    [data-testid="stFormSubmitButton"] > button {
+        border-radius: 4px;
+        border: 1px solid var(--border-dark);
+        min-height: 2.9rem;
+        background: var(--accent);
+        color: #ffffff !important;
+        font-size: .92rem;
+        font-weight: 600;
+        letter-spacing: .01em;
+        box-shadow: none;
+    }
+    [data-testid="stFormSubmitButton"] > button:hover {
+        background: var(--accent-hover);
+        color: #ffffff !important;
+    }
+    [data-testid="stFormSubmitButton"] > button:focus-visible {
+        outline: 2px solid var(--border-dark);
+        outline-offset: 2px;
+    }
+    [data-testid="stFormSubmitButton"] > button p {
+        color: #ffffff !important;
+        font-weight: 600 !important;
+    }
+    .result-banner {
+        padding: .95rem 1.1rem;
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--accent);
+        border-radius: 4px;
+        background: var(--surface-alt);
+        margin-bottom: .9rem;
+    }
+    .result-banner.tone-high { border-left-color: var(--high); }
+    .result-banner.tone-medium { border-left-color: var(--medium); }
+    .result-banner.tone-low { border-left-color: var(--low); }
+    .result-kicker {
+        color: var(--muted);
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: .7rem;
+        font-weight: 600;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+    .result-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: .3rem;
+        flex-wrap: wrap;
+    }
+    .result-category {
+        color: var(--ink);
+        font-family: 'Newsreader', Georgia, serif;
+        font-size: 2.4rem;
+        font-weight: 600;
+        line-height: 1.05;
+    }
+    .result-confidence {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: .82rem;
+        font-weight: 600;
+        color: var(--ink);
+    }
+    .profile-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        margin: .75rem 0 1.1rem;
+        background: var(--surface);
+    }
+    .profile-cell {
+        padding: .55rem .7rem;
+        border-right: 1px solid var(--line);
+    }
+    .profile-cell:last-child { border-right: 0; }
+    .profile-cell-label {
+        color: var(--muted);
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: .65rem;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+    .profile-cell-value {
+        color: var(--ink);
+        font-size: .86rem;
+        font-weight: 600;
+        margin-top: .15rem;
+    }
+    .empty-result {
+        min-height: 18rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 1.5rem;
+        border: 1px dashed #8c9994;
+        border-radius: 4px;
+        background: var(--surface-alt);
+    }
+    .empty-index {
+        color: var(--accent);
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: .72rem;
+        font-weight: 600;
+        letter-spacing: .1em;
+    }
+    .empty-title {
+        color: var(--ink);
+        font-family: 'Newsreader', Georgia, serif;
+        font-size: 1.65rem;
+        font-weight: 600;
+        margin: .45rem 0 .4rem;
+    }
+    .empty-copy {
+        max-width: 24rem;
+        color: var(--muted);
+        font-size: .86rem;
+        line-height: 1.55;
+    }
+    .fineprint {
+        border-top: 1px solid var(--line);
+        margin-top: 2rem;
+        padding-top: .9rem;
+        color: var(--muted);
+        font-size: .76rem;
+        line-height: 1.55;
+    }
     @media (max-width: 760px) {
         .block-container { padding: .8rem 1rem 2rem; }
-        h1 { font-size: 2.35rem; }
-        .hero { display: block; padding: 1.8rem 0 1.2rem; }
-        .masthead-note { font-size: .6rem; }
-        .result-category { font-size: 2.1rem; }
+        h1 { font-size: 2.2rem; }
+        .hero { padding: 1.4rem 0 1.1rem; }
+        .masthead-note { display: none; }
+        .profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .profile-cell:nth-child(2) { border-right: 0; }
+        .profile-cell:nth-child(1),
+        .profile-cell:nth-child(2) { border-bottom: 1px solid var(--line); }
+        .result-category { font-size: 2rem; }
     }
     </style>
     """,
@@ -113,7 +350,7 @@ st.markdown(
 form_column, result_column = st.columns([1, 1], gap="large")
 
 with form_column:
-    with st.container(border=True):
+    with st.container(border=True, key="member_card"):
         st.markdown('<div class="section-label">01 / Member details</div>', unsafe_allow_html=True)
         st.markdown('<div class="section-title">Build a profile</div>', unsafe_allow_html=True)
         st.markdown('<div class="section-copy">Fields marked by the API are validated before prediction.</div>', unsafe_allow_html=True)
@@ -142,9 +379,12 @@ with form_column:
 
 if "prediction_result" not in st.session_state:
     st.session_state.prediction_result = None
+if "submitted_profile" not in st.session_state:
+    st.session_state.submitted_profile = None
 
 if submitted:
     st.session_state.prediction_result = None
+    st.session_state.submitted_profile = None
     if not city.strip():
         st.error("Enter a city to continue.")
     else:
@@ -168,6 +408,7 @@ if submitted:
                 prediction = result.get("response", result)
                 if isinstance(prediction, dict) and prediction.get("predicted_category"):
                     st.session_state.prediction_result = prediction
+                    st.session_state.submitted_profile = input_data
                 else:
                     st.error("The API response did not include a predicted category.")
             else:
@@ -182,42 +423,86 @@ if submitted:
             st.error("The prediction API returned invalid JSON.")
 
 with result_column:
-    with st.container(border=True, height="stretch"):
+    with st.container(border=True, height="stretch", key="result_card"):
         st.markdown('<div class="section-label">02 / Model output</div>', unsafe_allow_html=True)
         st.markdown('<div class="section-title">Your estimate</div>', unsafe_allow_html=True)
         st.markdown('<div class="section-copy">The result appears here after a profile is submitted.</div>', unsafe_allow_html=True)
 
         prediction = st.session_state.prediction_result
+        profile = st.session_state.submitted_profile
         if prediction:
-            st.markdown('<div class="result-kicker">Predicted premium category</div>', unsafe_allow_html=True)
-            st.markdown(f'<div class="result-category">{prediction["predicted_category"]}</div>', unsafe_allow_html=True)
+            category = str(prediction["predicted_category"])
+            tone_map = {"High": "tone-high", "Medium": "tone-medium", "Low": "tone-low"}
+            tone_class = tone_map.get(category, "")
             confidence = float(prediction.get("confidence", 0.0))
-            st.markdown(f'<span class="result-confidence">Model confidence · {confidence:.0%}</span>', unsafe_allow_html=True)
+
+            st.markdown(
+                f"""
+                <div class="result-banner {tone_class}">
+                  <div class="result-kicker">Predicted premium category</div>
+                  <div class="result-row">
+                    <div class="result-category">{html.escape(category)}</div>
+                    <div class="result-confidence">CONFIDENCE {confidence:.0%}</div>
+                  </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+            if profile:
+                bmi = round(profile["weight"] / (profile["height"] ** 2), 1)
+                smoker_label = "Yes" if profile["smoker"] else "No"
+                safe_city = html.escape(profile["city"].title())
+                st.markdown(
+                    f"""
+                    <div class="profile-grid">
+                      <div class="profile-cell">
+                        <div class="profile-cell-label">BMI</div>
+                        <div class="profile-cell-value">{bmi}</div>
+                      </div>
+                      <div class="profile-cell">
+                        <div class="profile-cell-label">Age</div>
+                        <div class="profile-cell-value">{profile["age"]} yrs</div>
+                      </div>
+                      <div class="profile-cell">
+                        <div class="profile-cell-label">City</div>
+                        <div class="profile-cell-value">{safe_city}</div>
+                      </div>
+                      <div class="profile-cell">
+                        <div class="profile-cell-label">Smoker</div>
+                        <div class="profile-cell-value">{smoker_label}</div>
+                      </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
             st.markdown("#### Probability by category")
             probabilities = prediction.get("class_probabilities", {})
             if probabilities:
-                colors = {"High": "#c85e47", "Medium": "#d2a63e", "Low": "#4e8d70"}
+                colors = {"High": "#dc2626", "Medium": "#d97706", "Low": "#16a34a"}
                 categories = list(probabilities)
-                values = [float(probabilities[category]) for category in categories]
+                values = [float(probabilities[cat]) for cat in categories]
                 chart = go.Figure(
                     go.Bar(
                         x=values,
                         y=categories,
                         orientation="h",
-                        marker_color=[colors.get(category, "#49796b") for category in categories],
+                        marker_color=[colors.get(cat, "#0f766e") for cat in categories],
                         text=[f"{value:.0%}" for value in values],
                         textposition="outside",
+                        textfont=dict(color="#11221e", size=12),
                         cliponaxis=False,
                         hovertemplate="%{y}: %{x:.1%}<extra></extra>",
                     )
                 )
                 chart.update_layout(
-                    height=190,
-                    margin=dict(l=4, r=30, t=8, b=8),
+                    height=195,
+                    margin=dict(l=4, r=48, t=8, b=8),
                     paper_bgcolor="rgba(0,0,0,0)",
                     plot_bgcolor="rgba(0,0,0,0)",
-                    font=dict(family="DM Sans, sans-serif", color="#1d302d", size=12),
-                    xaxis=dict(range=[0, 1.08], tickformat=".0%", showgrid=True, gridcolor="#e6ece5", zeroline=False),
+                    font=dict(family="DM Sans, sans-serif", color="#11221e", size=13),
+                    xaxis=dict(range=[0, 1.12], tickformat=".0%", showgrid=True, gridcolor="#dce5df", zeroline=False),
                     yaxis=dict(autorange="reversed", showgrid=False, title=None),
                     showlegend=False,
                 )
