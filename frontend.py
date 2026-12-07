@@ -182,7 +182,7 @@ if submitted:
             st.error("The prediction API returned invalid JSON.")
 
 with result_column:
-    with st.container(border=True):
+    with st.container(border=True, height="stretch"):
         st.markdown('<div class="section-label">02 / Model output</div>', unsafe_allow_html=True)
         st.markdown('<div class="section-title">Your estimate</div>', unsafe_allow_html=True)
         st.markdown('<div class="section-copy">The result appears here after a profile is submitted.</div>', unsafe_allow_html=True)
