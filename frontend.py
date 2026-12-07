@@ -36,7 +36,7 @@ st.markdown(
         --green: #245c4e;
         --lime: #d7ed75;
         --coral: #c85e47;
-        --action: #a63f2d;
+        --action: #d7ed75;
     }
     .stApp {
         color: var(--ink);
@@ -65,9 +65,9 @@ st.markdown(
     .section-label { color: var(--green); font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: .35rem; }
     .section-title { color: var(--ink); font-family: 'DM Serif Display', Georgia, serif; font-size: 1.6rem; line-height: 1.15; margin: 0; }
     .section-copy { color: var(--muted); font-size: .82rem; margin: .4rem 0 1.2rem; }
-    [data-testid="stFormSubmitButton"] > button { border-radius: 5px; border: 0; min-height: 2.8rem; background-color: var(--action); color: white; font-weight: 700; }
-    [data-testid="stFormSubmitButton"] > button:hover { background-color: #843421; color: white; border: 0; }
-    [data-testid="stFormSubmitButton"] > button:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+    [data-testid="stFormSubmitButton"] > button { border-radius: 5px; border: 0; min-height: 3rem; background-color: var(--action); color: var(--ink); font-size: .95rem; font-weight: 700; }
+    [data-testid="stFormSubmitButton"] > button:hover { background-color: #c3dc58; color: var(--ink); border: 0; }
+    [data-testid="stFormSubmitButton"] > button:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
     .result-kicker { color: var(--green); font-size: .69rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
     .result-category { color: var(--ink); font-family: 'DM Serif Display', Georgia, serif; font-size: 2.6rem; line-height: 1.05; margin: .35rem 0 .7rem; }
     .result-confidence { display: inline-block; padding: .3rem .6rem; border-radius: 4px; background: #edf4d0; color: #35592f; font-size: .78rem; font-weight: 700; }
@@ -110,7 +110,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-form_column, result_column = st.columns([1.05, 0.95], gap="large")
+form_column, result_column = st.columns([1, 1], gap="large")
 
 with form_column:
     with st.container(border=True):
@@ -182,57 +182,58 @@ if submitted:
             st.error("The prediction API returned invalid JSON.")
 
 with result_column:
-    st.markdown('<div class="section-label">02 / Model output</div>', unsafe_allow_html=True)
-    st.markdown('<div class="section-title">Your estimate</div>', unsafe_allow_html=True)
-    st.markdown('<div class="section-copy">The result appears here after a profile is submitted.</div>', unsafe_allow_html=True)
+    with st.container(border=True):
+        st.markdown('<div class="section-label">02 / Model output</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title">Your estimate</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-copy">The result appears here after a profile is submitted.</div>', unsafe_allow_html=True)
 
-    prediction = st.session_state.prediction_result
-    if prediction:
-        st.markdown('<div class="result-kicker">Predicted premium category</div>', unsafe_allow_html=True)
-        st.markdown(f'<div class="result-category">{prediction["predicted_category"]}</div>', unsafe_allow_html=True)
-        confidence = float(prediction.get("confidence", 0.0))
-        st.markdown(f'<span class="result-confidence">Model confidence · {confidence:.0%}</span>', unsafe_allow_html=True)
-        st.markdown("#### Probability by category")
-        probabilities = prediction.get("class_probabilities", {})
-        if probabilities:
-            colors = {"High": "#c85e47", "Medium": "#d2a63e", "Low": "#4e8d70"}
-            categories = list(probabilities)
-            values = [float(probabilities[category]) for category in categories]
-            chart = go.Figure(
-                go.Bar(
-                    x=values,
-                    y=categories,
-                    orientation="h",
-                    marker_color=[colors.get(category, "#49796b") for category in categories],
-                    text=[f"{value:.0%}" for value in values],
-                    textposition="outside",
-                    cliponaxis=False,
-                    hovertemplate="%{y}: %{x:.1%}<extra></extra>",
+        prediction = st.session_state.prediction_result
+        if prediction:
+            st.markdown('<div class="result-kicker">Predicted premium category</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="result-category">{prediction["predicted_category"]}</div>', unsafe_allow_html=True)
+            confidence = float(prediction.get("confidence", 0.0))
+            st.markdown(f'<span class="result-confidence">Model confidence · {confidence:.0%}</span>', unsafe_allow_html=True)
+            st.markdown("#### Probability by category")
+            probabilities = prediction.get("class_probabilities", {})
+            if probabilities:
+                colors = {"High": "#c85e47", "Medium": "#d2a63e", "Low": "#4e8d70"}
+                categories = list(probabilities)
+                values = [float(probabilities[category]) for category in categories]
+                chart = go.Figure(
+                    go.Bar(
+                        x=values,
+                        y=categories,
+                        orientation="h",
+                        marker_color=[colors.get(category, "#49796b") for category in categories],
+                        text=[f"{value:.0%}" for value in values],
+                        textposition="outside",
+                        cliponaxis=False,
+                        hovertemplate="%{y}: %{x:.1%}<extra></extra>",
+                    )
                 )
+                chart.update_layout(
+                    height=190,
+                    margin=dict(l=4, r=30, t=8, b=8),
+                    paper_bgcolor="rgba(0,0,0,0)",
+                    plot_bgcolor="rgba(0,0,0,0)",
+                    font=dict(family="DM Sans, sans-serif", color="#1d302d", size=12),
+                    xaxis=dict(range=[0, 1.08], tickformat=".0%", showgrid=True, gridcolor="#e6ece5", zeroline=False),
+                    yaxis=dict(autorange="reversed", showgrid=False, title=None),
+                    showlegend=False,
+                )
+                st.plotly_chart(chart, width="stretch", config={"displayModeBar": False})
+            st.caption("Probabilities describe the model's relative class estimates; they are not a guarantee of price or eligibility.")
+        else:
+            st.markdown(
+                """
+                <div class="empty-result">
+                  <div class="empty-index">READY WHEN YOU ARE</div>
+                  <div class="empty-title">A clearer first read.</div>
+                  <div class="empty-copy">Submit a member profile to see the most likely category and how the model distributes its probabilities.</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
             )
-            chart.update_layout(
-                height=190,
-                margin=dict(l=4, r=30, t=8, b=8),
-                paper_bgcolor="rgba(0,0,0,0)",
-                plot_bgcolor="rgba(0,0,0,0)",
-                font=dict(family="DM Sans, sans-serif", color="#1d302d", size=12),
-                xaxis=dict(range=[0, 1.08], tickformat=".0%", showgrid=True, gridcolor="#e6ece5", zeroline=False),
-                yaxis=dict(autorange="reversed", showgrid=False, title=None),
-                showlegend=False,
-            )
-            st.plotly_chart(chart, width="stretch", config={"displayModeBar": False})
-        st.caption("Probabilities describe the model's relative class estimates; they are not a guarantee of price or eligibility.")
-    else:
-        st.markdown(
-            """
-            <div class="empty-result">
-              <div class="empty-index">READY WHEN YOU ARE</div>
-              <div class="empty-title">A clearer first read.</div>
-              <div class="empty-copy">Submit a member profile to see the most likely category and how the model distributes its probabilities.</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
 
 st.markdown(
     '<div class="fineprint">This tool provides an estimate from a machine-learning model for informational use only. It does not calculate a monetary premium or replace review by a qualified insurance professional.</div>',
