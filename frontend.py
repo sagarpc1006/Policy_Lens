@@ -36,6 +36,7 @@ st.markdown(
         --green: #245c4e;
         --lime: #d7ed75;
         --coral: #c85e47;
+        --action: #a63f2d;
     }
     .stApp {
         color: var(--ink);
@@ -64,8 +65,9 @@ st.markdown(
     .section-label { color: var(--green); font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: .35rem; }
     .section-title { color: var(--ink); font-family: 'DM Serif Display', Georgia, serif; font-size: 1.6rem; line-height: 1.15; margin: 0; }
     .section-copy { color: var(--muted); font-size: .82rem; margin: .4rem 0 1.2rem; }
-    .stButton > button, [data-testid="stFormSubmitButton"] > button { border-radius: 5px; border: 0; min-height: 2.8rem; background: var(--green); color: white; font-weight: 700; }
-    .stButton > button:hover, [data-testid="stFormSubmitButton"] > button:hover { background: #17473b; color: white; border: 0; }
+    [data-testid="stFormSubmitButton"] > button { border-radius: 5px; border: 0; min-height: 2.8rem; background-color: var(--action); color: white; font-weight: 700; }
+    [data-testid="stFormSubmitButton"] > button:hover { background-color: #843421; color: white; border: 0; }
+    [data-testid="stFormSubmitButton"] > button:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
     .result-kicker { color: var(--green); font-size: .69rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
     .result-category { color: var(--ink); font-family: 'DM Serif Display', Georgia, serif; font-size: 2.6rem; line-height: 1.05; margin: .35rem 0 .7rem; }
     .result-confidence { display: inline-block; padding: .3rem .6rem; border-radius: 4px; background: #edf4d0; color: #35592f; font-size: .78rem; font-weight: 700; }
