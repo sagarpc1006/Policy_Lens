@@ -11,8 +11,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy rest of application code 
 COPY . .
 
-# Expose the application port 
+# Expose the API and optional Streamlit frontend ports
 EXPOSE 8000
+EXPOSE 8501
 
 # Command to start Fastapi 
 CMD ["uvicorn","backend:app","--host","0.0.0.0","--port","8000"]
