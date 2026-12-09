@@ -6,6 +6,16 @@ A machine-learning web app that estimates an insurance premium category (**Low**
 
 ---
 
+## UI Preview
+
+### Member Profile Form
+![Policy Lens Home UI](assets/ui-home.png)
+
+### Prediction & Probability Breakdown
+![Policy Lens Prediction Result](assets/ui-result.png)
+
+---
+
 ## How It Works
 
 ```mermaid
