@@ -18,13 +18,7 @@ A machine-learning web app that estimates an insurance premium category (**Low**
 
 ## How It Works
 
-```mermaid
-flowchart LR
-    U[User] -->|Member Profile| F[Streamlit UI]
-    F -->|POST /predict| A[FastAPI Backend]
-    A -->|Validate & Derive Features| M[model.pkl]
-    M -->|Category & Probabilities| F
-```
+![Policy Lens Architecture](assets/architecture.png)
 
 1. **You enter a profile** in the Streamlit UI (age, height, weight, annual income, city, occupation, smoker status).
 2. **The FastAPI backend** validates the inputs, computes derived features (`bmi`, `age_group`, `lifestyle_risk`, `city_tier`), and runs `model.pkl`.
